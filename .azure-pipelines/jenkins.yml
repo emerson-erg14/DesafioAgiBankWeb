@@ -1,0 +1,30 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/AgiBank/agi-blog-automation-tests.git'
+            }
+        }
+        
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm install'
+                sh 'npx playwright install --with-deps'
+            }
+        }
+        
+        stage('Run Tests') {
+            steps {
+                sh 'npm run test:all'
+            }
+        }
+        
+        stage('Generate Allure Report') {
+            steps {
+                sh 'npx allure generate allure-results --clean'
+            }
+        }
+    }
+}

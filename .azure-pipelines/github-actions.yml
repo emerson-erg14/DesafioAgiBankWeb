@@ -1,0 +1,112 @@
+name: Blog do Agi - Automacao de Testes
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 2 * * *'
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        node-version: [18, 20]
+        browser: [chromium, firefox, webkit]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: |
+        npm ci
+        npx playwright install --with-deps ${{ matrix.browser }}
+        
+    - name: Setup environment
+      run: |
+        cp .env.example .env.test
+        echo "BASE_URL=https://blogdoagi.com.br/" >> .env.test
+        echo "HEADLESS=true" >> .env.test
+        echo "BROWSER=${{ matrix.browser }}" >> .env.test
+        
+    - name: Run linting
+      run: npm run lint || true
+      
+    - name: Run Playwright tests
+      run: npx playwright test --project=${{ matrix.browser }}
+      env:
+        CI: true
+        
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: playwright-report-${{ matrix.browser }}-${{ matrix.node-version }}
+        path: playwright-report/
+        
+    - name: Upload test results (allure)
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: allure-results-${{ matrix.browser }}-${{ matrix.node-version }}
+        path: allure-results/
+        
+  report:
+    needs: test
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        
+    - name: Install dependencies
+      run: |
+        npm ci
+        npm install -g allure-commandline
+        
+    - name: Generate Allure report
+      run: |
+        mkdir -p allure-results-combined
+        find . -name "allure-results-*" -type d -exec cp -r {}/* allure-results-combined/ \;
+        allure generate allure-results-combined --clean -o allure-report
+        
+    - name: Deploy to GitHub Pages
+      uses: peaceiris/actions-gh-pages@v3
+      if: github.ref == 'refs/heads/main'
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./allure-report
+        
+  notify:
+    needs: [test, report]
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+    - name: Notify on success
+      if: needs.test.result == 'success'
+      run: echo "Todos os testes passaram com sucesso!"
+      
+    - name: Notify on failure
+      if: needs.test.result == 'failure'
+      run: echo "Alguns testes falharam. Verifique os logs."

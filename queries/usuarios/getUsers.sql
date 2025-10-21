@@ -1,0 +1,1 @@
+SELECT * FROM bugtracker.mantis_user_table LIMIT 2

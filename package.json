@@ -1,0 +1,41 @@
+{
+  "name": "agi-blog-automation-tests",
+  "version": "1.0.0",
+  "description": "Automação de testes para o Blog do Agi usando Playwright",
+  "main": "playwright.config.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headless": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:smoke": "npx playwright test tests/smoke/",
+    "test:regression": "npx playwright test tests/regression/",
+    "test:integration": "npx playwright test tests/integration/",
+    "test:e2e": "npx playwright test tests/e2e/",
+    "test:all": "npx playwright test tests/",
+    "test:allure": "npx playwright test --reporter=line,allure-playwright",
+    "test:report": "npx playwright show-report",
+    "test:debug": "npx playwright test --debug",
+    "test:ui": "npx playwright test --ui",
+    "lint": "eslint . --ext .js",
+    "lint:fix": "eslint . --ext .js --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "author": "AgiBank",
+  "license": "ISC",
+  "dependencies": {
+    "@playwright/test": "^1.35.0",
+    "dotenv": "^16.1.4",
+    "mysql2": "^3.3.5"
+  },
+  "devDependencies": {
+    "allure-commandline": "^2.22.2",
+    "allure-playwright": "^2.4.0",
+    "cross-env": "^7.0.3",
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5"
+  }
+}

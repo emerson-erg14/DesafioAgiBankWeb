@@ -1,0 +1,1 @@
+SELECT username FROM bugtracker.mantis_user_table  WHERE email = ?

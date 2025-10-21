@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Test results
+test-results/
+playwright-report/
+allure-results/
+allure-report/
+
+# Logs
+*.log
+
+# Environment files
+.env*
+
+# Package files
+package-lock.json
+yarn.lock
+
+# Build outputs
+dist/
+build/
+
+# Coverage
+coverage/
+
+# Cache
+.cache/
+.parcel-cache/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,24 @@
+{
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": true
+    },
+    "files.associations": {
+        "*.spec.js": "javascript",
+        "*.steps.js": "javascript"
+    },
+    "emmet.includeLanguages": {
+        "javascript": "javascriptreact"
+    },
+    "javascript.preferences.quoteStyle": "single",
+    "typescript.preferences.quoteStyle": "single",
+    "playwright.reuseBrowser": false,
+    "playwright.showTrace": false,
+    "files.exclude": {
+        "**/node_modules": true,
+        "**/test-results": true,
+        "**/playwright-report": true,
+        "**/allure-results": true,
+        "**/allure-report": true
+    }
+}
